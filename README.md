@@ -12,6 +12,8 @@ Each part is written in a different language on purpose:
 
 Only standard libraries are used. The one build tool is the TypeScript compiler.
 
+**Live demo:** https://easyk0.github.io/VpsStatus/ (made-up sample data, no server behind it)
+
 ![Status page](docs/status-page.png)
 
 *(Screenshot with demo data.)*
@@ -62,6 +64,10 @@ python3 vpsreport.py alert --data ../data --webhook https://discord.com/api/webh
 ```
 
 Run `alert` every minute (cron or a systemd timer) and `report` once a week.
+
+## Live demo
+
+The demo page is built by `.github/workflows/pages.yml`: it compiles the TypeScript page and writes sample API files with `demo/make_data.py`, then publishes them on GitHub Pages. It is rebuilt every day so the dates stay current.
 
 ## Badge
 
