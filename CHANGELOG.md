@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0] - 2026-12-11
+### Added
+- JavaScript badge (`web/badge.js`): one `<script>` tag shows "Site: up · 99.9%" on any page, with tests.
+- GitHub Actions workflow that runs the Go, TypeScript/JavaScript and Python tests on every push.
+- Screenshots in the README.
+
 ## [0.3.0] - 2026-12-11
 ### Added
 - Python reports (`reports/vpsreport.py`, standard library only):
