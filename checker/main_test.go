@@ -1,0 +1,89 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+)
+
+func TestCheckUpAndSSL(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer srv.Close()
+	r := check(srv.Client(), Target{Name: "a", URL: srv.URL})
+	if !r.Up || r.Status != 200 {
+		t.Fatalf("want up 200, got %+v", r)
+	}
+	if r.SSLDays == nil || *r.SSLDays < 1 {
+		t.Fatalf("want ssl days, got %v", r.SSLDays)
+	}
+}
+
+func TestCheckWrongStatusIsDown(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer srv.Close()
+	r := check(srv.Client(), Target{Name: "a", URL: srv.URL})
+	if r.Up || r.Status != 502 || r.SSLDays != nil {
+		t.Fatalf("want down 502 without ssl, got %+v", r)
+	}
+}
+
+func TestCheckExpectedStatus(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer srv.Close()
+	if r := check(srv.Client(), Target{Name: "a", URL: srv.URL, Expect: 401}); !r.Up {
+		t.Fatalf("401 was expected, got %+v", r)
+	}
+}
+
+func TestCheckConnectionError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	url := srv.URL
+	srv.Close()
+	r := check(http.DefaultClient, Target{Name: "a", URL: url})
+	if r.Up || r.Error == "" {
+		t.Fatalf("want error, got %+v", r)
+	}
+}
+
+func TestStoreHistoryAndAPI(t *testing.T) {
+	s := &Store{dir: t.TempDir(), latest: map[string]Result{}}
+	now := time.Now().UTC()
+	for _, r := range []Result{
+		{Time: now.AddDate(0, 0, -2), Target: "a", Up: true},
+		{Time: now.AddDate(0, 0, -1), Target: "b", Up: false},
+		{Time: now, Target: "a", Up: false},
+	} {
+		if err := s.Add(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, _ := s.History("a", 3, now); len(got) != 2 || !got[0].Up {
+		t.Fatalf("history a: %+v", got)
+	}
+	if got, _ := s.History("", 1, now); len(got) != 1 {
+		t.Fatalf("history today: %+v", got)
+	}
+
+	mux := routes(s, Config{})
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/status", nil))
+	var latest []Result
+	if err := json.Unmarshal(rec.Body.Bytes(), &latest); err != nil || len(latest) != 2 {
+		t.Fatalf("status: %s", rec.Body)
+	}
+	if rec.Header().Get("Access-Control-Allow-Origin") != "*" {
+		t.Fatal("missing CORS header")
+	}
+	rec = httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/history?target=a&days=3", nil))
+	var hist []Result
+	if err := json.Unmarshal(rec.Body.Bytes(), &hist); err != nil || len(hist) != 2 {
+		t.Fatalf("history api: %s", rec.Body)
+	}
+}

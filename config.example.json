@@ -1,0 +1,9 @@
+{
+  "listen": "127.0.0.1:8795",
+  "data_dir": "data",
+  "web_dir": "web",
+  "targets": [
+    {"name": "Example", "url": "https://example.com/", "interval_s": 60},
+    {"name": "Example login", "url": "https://example.com/admin", "expect": 401}
+  ]
+}
