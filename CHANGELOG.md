@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.0] - 2026-12-11
+### Added
+- Live demo of the status page on GitHub Pages with made-up sample data (`demo/make_data.py`, `.github/workflows/pages.yml`), rebuilt daily.
+
 ## [0.4.0] - 2026-12-11
 ### Added
 - JavaScript badge (`web/badge.js`): one `<script>` tag shows "Site: up · 99.9%" on any page, with tests.
