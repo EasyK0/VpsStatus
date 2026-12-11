@@ -3,3 +3,4 @@ data/
 checker/checker
 web/dist/
 __pycache__/
+alert-state.json
