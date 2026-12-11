@@ -8,9 +8,21 @@ Each part is written in a different language on purpose:
 | `checker/` | Go | Checks every site on a schedule, stores results, serves a JSON API | done (0.1.0) |
 | `web/` | TypeScript | Status page with uptime bars and response-time chart | done (0.2.0) |
 | `reports/` | Python | Daily/weekly uptime reports and Discord alerts | done (0.3.0) |
-| `badge/` | JavaScript | Small "up 99.9%" badge for any web page | planned |
+| `web/badge.js` | JavaScript | Small "up 99.9%" badge for any web page | done (0.4.0) |
 
-Only standard libraries are used.
+Only standard libraries are used. The one build tool is the TypeScript compiler.
+
+![Status page](docs/status-page.png)
+
+*(Screenshot with demo data.)*
+
+## How it works
+
+1. The **Go checker** sends a GET request to every site in `config.json` once a minute. It saves the status code, response time and SSL days left as one JSON line per check.
+2. The same Go program serves a JSON API and the status page.
+3. The **TypeScript page** reads the API and draws 90-day uptime bars and a 24-hour response-time chart.
+4. The **Python script** reads the same files. It sends Discord alerts and writes weekly reports.
+5. The **JavaScript badge** lets any other page show a live status.
 
 ## Run the checker
 
@@ -51,10 +63,20 @@ python3 vpsreport.py alert --data ../data --webhook https://discord.com/api/webh
 
 Run `alert` every minute (cron or a systemd timer) and `report` once a week.
 
+## Badge
+
+```html
+<script src="https://status.example.com/badge.js" data-site="Panel"></script>
+```
+
+![Badge](docs/badge.png)
+
 ## Tests
+
+They run on every push in GitHub Actions (`.github/workflows/test.yml`).
 
 ```sh
 cd checker && go vet . && go test .
-cd web && tsc -p . && node --test test/app.test.mjs
+cd web && tsc -p . && node --test test/app.test.mjs test/badge.test.cjs
 cd reports && python3 -m unittest
 ```
