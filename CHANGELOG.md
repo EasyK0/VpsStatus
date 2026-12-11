@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0] - 2026-12-11
+### Added
+- TypeScript status page (`web/`): one card per site with current state, response time, SSL days left, 90-day uptime bars and a 24-hour response-time chart (plain SVG). Refreshes every minute.
+- `GET /api/summary`: daily totals per site for the last 90 days, used by the uptime bars.
+- Unit tests for the page helpers (`node --test`).
+
 ## [0.1.0] - 2026-12-11
 ### Added
 - Go checker: checks each site from `config.json` on a schedule (status code, response time, days left on the SSL certificate).
