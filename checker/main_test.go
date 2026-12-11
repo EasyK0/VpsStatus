@@ -51,6 +51,24 @@ func TestCheckConnectionError(t *testing.T) {
 	}
 }
 
+func TestSummary(t *testing.T) {
+	d1 := time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC)
+	d2 := d1.AddDate(0, 0, 1)
+	got := Summary([]Result{
+		{Time: d1, Target: "a", Up: true, MS: 100},
+		{Time: d1, Target: "a", Up: false, MS: 300},
+		{Time: d2, Target: "a", Up: true, MS: 50},
+		{Time: d2, Target: "b", Up: true, MS: 10},
+	})
+	a := got["a"]
+	if len(a) != 2 || a[0] != (Day{"2026-12-10", 2, 1, 200}) || a[1] != (Day{"2026-12-11", 1, 1, 50}) {
+		t.Fatalf("a: %+v", a)
+	}
+	if len(got["b"]) != 1 {
+		t.Fatalf("b: %+v", got["b"])
+	}
+}
+
 func TestStoreHistoryAndAPI(t *testing.T) {
 	s := &Store{dir: t.TempDir(), latest: map[string]Result{}}
 	now := time.Now().UTC()

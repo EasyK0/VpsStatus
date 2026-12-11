@@ -121,6 +121,34 @@ func (s *Store) History(target string, days int, now time.Time) ([]Result, error
 	return out, nil
 }
 
+// Day is one target's totals for one UTC day.
+type Day struct {
+	Date   string `json:"date"`
+	Checks int    `json:"checks"`
+	Up     int    `json:"up"`
+	AvgMS  int64  `json:"avg_ms"`
+}
+
+// Summary groups results into daily totals per target, oldest day first.
+func Summary(results []Result) map[string][]Day {
+	out := map[string][]Day{}
+	for _, r := range results {
+		date := r.Time.Format("2006-01-02")
+		days := out[r.Target]
+		if len(days) == 0 || days[len(days)-1].Date != date {
+			days = append(days, Day{Date: date})
+		}
+		d := &days[len(days)-1]
+		d.AvgMS = (d.AvgMS*int64(d.Checks) + r.MS) / int64(d.Checks+1)
+		d.Checks++
+		if r.Up {
+			d.Up++
+		}
+		out[r.Target] = days
+	}
+	return out
+}
+
 func writeJSON(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*") // lets badge.js run on other sites
@@ -143,6 +171,14 @@ func routes(s *Store, cfg Config) *http.ServeMux {
 			return
 		}
 		writeJSON(w, res)
+	})
+	mux.HandleFunc("GET /api/summary", func(w http.ResponseWriter, r *http.Request) {
+		res, err := s.History("", 90, time.Now().UTC())
+		if err != nil {
+			http.Error(w, "cannot read history", http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, Summary(res))
 	})
 	if cfg.WebDir != "" {
 		mux.Handle("GET /", http.FileServer(http.Dir(cfg.WebDir)))
