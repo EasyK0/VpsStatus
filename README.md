@@ -7,7 +7,7 @@ Each part is written in a different language on purpose:
 |------|----------|--------------|--------|
 | `checker/` | Go | Checks every site on a schedule, stores results, serves a JSON API | done (0.1.0) |
 | `web/` | TypeScript | Status page with uptime bars and response-time chart | done (0.2.0) |
-| `reports/` | Python | Daily/weekly uptime reports and Discord alerts | planned |
+| `reports/` | Python | Daily/weekly uptime reports and Discord alerts | done (0.3.0) |
 | `badge/` | JavaScript | Small "up 99.9%" badge for any web page | planned |
 
 Only standard libraries are used.
@@ -41,9 +41,20 @@ cd web && tsc -p .
 
 Set `"web_dir"` in `config.json` to the `web` folder and open http://127.0.0.1:8795/.
 
+## Reports and alerts
+
+```sh
+cd reports
+python3 vpsreport.py report --data ../data --days 7
+python3 vpsreport.py alert --data ../data --webhook https://discord.com/api/webhooks/...
+```
+
+Run `alert` every minute (cron or a systemd timer) and `report` once a week.
+
 ## Tests
 
 ```sh
 cd checker && go vet . && go test .
 cd web && tsc -p . && node --test test/app.test.mjs
+cd reports && python3 -m unittest
 ```

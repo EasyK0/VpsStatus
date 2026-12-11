@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-11
+### Added
+- Python reports (`reports/vpsreport.py`, standard library only):
+  - `report`: uptime %, average and p95 response time, SSL days left and incidents per site, as Markdown; can also post to Discord.
+  - `alert`: Discord message when a site is down for 2 checks in a row, when it comes back, and once when the SSL certificate has less than 14 days left. State is kept in `alert-state.json`, so the same alert is not sent twice.
+- Unit tests (`python3 -m unittest`).
+
 ## [0.2.0] - 2026-12-11
 ### Added
 - TypeScript status page (`web/`): one card per site with current state, response time, SSL days left, 90-day uptime bars and a 24-hour response-time chart (plain SVG). Refreshes every minute.
