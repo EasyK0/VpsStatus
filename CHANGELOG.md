@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.1] - 2026-12-15
+### Fixed
+- `/api/summary` read all 90 daily files on every request, and every badge asks for it each minute. The summary is now read at most once a minute and kept in memory.
+
 ## [0.5.0] - 2026-12-11
 ### Added
 - Live demo of the status page on GitHub Pages with made-up sample data (`demo/make_data.py`, `.github/workflows/pages.yml`), rebuilt daily.

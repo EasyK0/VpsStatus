@@ -71,6 +71,26 @@ type Store struct {
 	dir    string
 	mu     sync.Mutex
 	latest map[string]Result
+
+	sumMu sync.Mutex
+	sumAt time.Time
+	sum   map[string][]Day
+}
+
+// SummaryCached is Summary of the last 90 days, read from disk at most once a minute:
+// every badge asks for it each minute, and reading 90 daily files per request adds up.
+func (s *Store) SummaryCached(now time.Time) (map[string][]Day, error) {
+	s.sumMu.Lock()
+	defer s.sumMu.Unlock()
+	if s.sum != nil && now.Sub(s.sumAt) < time.Minute {
+		return s.sum, nil
+	}
+	res, err := s.History("", 90, now)
+	if err != nil {
+		return nil, err
+	}
+	s.sum, s.sumAt = Summary(res), now
+	return s.sum, nil
 }
 
 func (s *Store) Add(r Result) error {
@@ -173,12 +193,12 @@ func routes(s *Store, cfg Config) *http.ServeMux {
 		writeJSON(w, res)
 	})
 	mux.HandleFunc("GET /api/summary", func(w http.ResponseWriter, r *http.Request) {
-		res, err := s.History("", 90, time.Now().UTC())
+		sum, err := s.SummaryCached(time.Now().UTC())
 		if err != nil {
 			http.Error(w, "cannot read history", http.StatusInternalServerError)
 			return
 		}
-		writeJSON(w, Summary(res))
+		writeJSON(w, sum)
 	})
 	if cfg.WebDir != "" {
 		mux.Handle("GET /", http.FileServer(http.Dir(cfg.WebDir)))

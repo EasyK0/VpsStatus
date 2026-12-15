@@ -104,4 +104,16 @@ func TestStoreHistoryAndAPI(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &hist); err != nil || len(hist) != 2 {
 		t.Fatalf("history api: %s", rec.Body)
 	}
+
+	// The summary is read once and kept for a minute, then read again.
+	first, _ := s.SummaryCached(now)
+	if err := s.Add(Result{Time: now, Target: "c", Up: true}); err != nil {
+		t.Fatal(err)
+	}
+	if sum, _ := s.SummaryCached(now.Add(30 * time.Second)); len(sum) != len(first) {
+		t.Fatalf("summary not cached: %+v", sum)
+	}
+	if sum, _ := s.SummaryCached(now.Add(61 * time.Second)); len(sum["c"]) != 1 {
+		t.Fatalf("summary not refreshed: %+v", sum)
+	}
 }
