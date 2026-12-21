@@ -159,12 +159,17 @@ func Summary(results []Result) map[string][]Day {
 			days = append(days, Day{Date: date})
 		}
 		d := &days[len(days)-1]
-		d.AvgMS = (d.AvgMS*int64(d.Checks) + r.MS) / int64(d.Checks+1)
 		d.Checks++
+		d.AvgMS += r.MS // the sum, until the loop below
 		if r.Up {
 			d.Up++
 		}
 		out[r.Target] = days
+	}
+	for _, days := range out {
+		for i := range days {
+			days[i].AvgMS /= int64(days[i].Checks)
+		}
 	}
 	return out
 }

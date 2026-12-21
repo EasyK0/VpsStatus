@@ -21,6 +21,12 @@ class Tests(unittest.TestCase):
             self.assertEqual(len(v.load(d, 2, today)), 5)
             self.assertEqual(v.load(d, 3, today)[0]["time"], "2026-12-09")
 
+    def test_load_skips_a_torn_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(f"{d}/2026-12-11.jsonl", "w") as f:
+                f.write(json.dumps(r("1")) + "\n" + '{"time":"2026-12-11T1\n' + json.dumps(r("2")) + "\n")
+            self.assertEqual([c["time"] for c in v.load(d, 1, dt.date(2026, 12, 11))], ["1", "2"])
+
     def test_incidents(self):
         checks = [r("1"), r("2", False), r("3", False), r("4"), r("5", False)]
         self.assertEqual(v.incidents(checks), [("2", "4", 2), ("5", None, 1)])

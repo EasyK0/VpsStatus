@@ -30,9 +30,11 @@ Only standard libraries are used. The one build tool is the TypeScript compiler.
 
 ```sh
 cp config.example.json config.json   # edit the targets
-cd checker && go run . -config ../config.json
-curl http://127.0.0.1:8795/api/status
+cd checker && go build -o ../vpsstatus . && cd ..
+./vpsstatus
 ```
+
+Then open http://127.0.0.1:8795/api/status. `data_dir` and `web_dir` in `config.json` are relative to the folder you start the program in.
 
 Each check is one line in `data/YYYY-MM-DD.jsonl`:
 

@@ -117,3 +117,13 @@ func TestStoreHistoryAndAPI(t *testing.T) {
 		t.Fatalf("summary not refreshed: %+v", sum)
 	}
 }
+
+func TestSummaryAverageDoesNotDrift(t *testing.T) {
+	res := []Result{{Target: "a", MS: 100}}
+	for i := 0; i < 99; i++ {
+		res = append(res, Result{Target: "a", MS: 109})
+	}
+	if got := Summary(res)["a"][0].AvgMS; got != 108 {
+		t.Fatalf("want average 108, got %d", got)
+	}
+}

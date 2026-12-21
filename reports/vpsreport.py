@@ -24,8 +24,10 @@ def load(data_dir, days, today=None):
         path = pathlib.Path(data_dir) / f"{today - dt.timedelta(days=i)}.jsonl"
         if path.exists():
             for line in path.read_text().splitlines():
-                if line.strip():
+                try:
                     out.append(json.loads(line))
+                except ValueError:  # blank, or cut off by a crash or a full disk
+                    continue
     return out
 
 

@@ -1,6 +1,7 @@
 config.json
 data/
 checker/checker
+/vpsstatus
 web/dist/
 __pycache__/
 alert-state.json

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.2] - 2026-12-22
+### Fixed
+- The daily average response time was rounded down after every check and drifted too low; it is now the sum divided by the number of checks.
+- A half-written line in a data file (after a crash or a full disk) stopped every report and alert. Such lines are skipped.
+- README: the start command ran the checker inside `checker/`, so it did not find the `web` folder and wrote data in the wrong place.
+
 ## [0.5.1] - 2026-12-15
 ### Fixed
 - `/api/summary` read all 90 daily files on every request, and every badge asks for it each minute. The summary is now read at most once a minute and kept in memory.
