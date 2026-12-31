@@ -49,10 +49,10 @@ Endpoints: `/api/status`, `/api/history?target=&days=`, `/api/summary`.
 
 ## Build the status page
 
-The page is TypeScript compiled with `tsc` (no other packages):
+The page is TypeScript compiled with `tsc` (no other packages). If you do not have it, install it with `npm install -g typescript`.
 
 ```sh
-cd web && tsc -p .
+(cd web && tsc -p .)
 ```
 
 Set `"web_dir"` in `config.json` to the `web` folder and open http://127.0.0.1:8795/.
@@ -84,7 +84,7 @@ The demo page is built by `.github/workflows/pages.yml`: it compiles the TypeScr
 They run on every push in GitHub Actions (`.github/workflows/test.yml`).
 
 ```sh
-cd checker && go vet . && go test .
-cd web && tsc -p . && node --test test/app.test.mjs test/badge.test.cjs
-cd reports && python3 -m unittest
+(cd checker && go vet . && go test .)
+(cd web && tsc -p . && node --test test/app.test.mjs test/badge.test.cjs)
+(cd reports && python3 -m unittest)
 ```
