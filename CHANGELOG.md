@@ -3,7 +3,7 @@
 ## [0.5.3] - 2027-01-01
 ### Added
 - MIT licence.
-- `alert --stale-minutes`: how old the newest check may be before the checker counts as stopped (default 5 minutes).
+- `alert --stale-minutes`: how old the newest check may be before the checker counts as stopped (default 5 minutes). Raise it when every site is checked only every 5 minutes or less often, otherwise every check brings a "stopped" and a "back" message.
 - The live demo says under its title that its sites and numbers are made up. A real installation does not show this.
 
 ### Fixed
@@ -12,7 +12,7 @@
 
 ### Changed
 - README: the problem first, the versions that are needed, all settings of a target, no more status column.
-- New picture of the status page, taken from the demo.
+- New pictures of the status page and the badge, taken from the demo. One demo site has another name.
 
 ## [0.5.2] - 2026-12-22
 ### Fixed

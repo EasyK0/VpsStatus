@@ -14,7 +14,7 @@ from pathlib import Path
 # name: (base ms, SSL days, days in the last 90 with an outage)
 SITES = {
     "Panel": (140, 61, {12, 47}),
-    "Jobs": (210, 38, {5}),
+    "Shop": (210, 38, {5}),
     "Status": (60, 74, set()),
     "Blog": (320, 12, {30, 31, 70}),
 }

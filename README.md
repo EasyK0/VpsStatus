@@ -86,7 +86,7 @@ The script reads the checker's files, so both normally run on the same server. N
 <script src="https://status.example.com/badge.js" data-site="Panel"></script>
 ```
 
-![Badge](docs/badge.png)
+![Two badges on a web page, with made-up data](docs/badge.png)
 
 ## Live demo
 
