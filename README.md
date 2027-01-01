@@ -3,8 +3,9 @@
 [![test](https://github.com/EasyK0/VpsStatus/actions/workflows/test.yml/badge.svg)](https://github.com/EasyK0/VpsStatus/actions/workflows/test.yml)
 
 When a website stops answering, its owner should hear about it before the visitors do. VpsStatus is a small monitor for
-the websites on a server: it checks each of them every minute, shows the last 90 days on a status page and sends a
-Discord message when a site goes down, when it is back and when its SSL certificate is about to run out.
+the websites on a server: it checks each of them once a minute if nothing else is set, shows the last 90 days on a
+status page and sends a Discord message when a site goes down, when it is back and when its SSL certificate is about to
+run out.
 
 Live demo: https://easyk0.github.io/VpsStatus/ (the sites and numbers are made up, no server is checked). GitHub Actions
 rebuilds it every day with sample data from [`demo/make_data.py`](demo/make_data.py).
@@ -63,8 +64,8 @@ Run `alert` every minute (cron or a systemd timer) and `report` once a week.
 
 `alert` sends one message when a site is down for 2 checks in a row and one when it is back. It also warns when an SSL
 certificate has less than 14 days left, and when there has been no new check for 5 minutes, because then the checker
-itself may have stopped. If every site has an `interval_s` near or above 5 minutes, raise that limit, for example with
-`--stale-minutes 30`.
+itself may have stopped. One more message follows when new checks come in again. If every site has an `interval_s`
+near or above 5 minutes, raise that limit, for example with `--stale-minutes 30`.
 
 The script reads the checker's files, so both normally run on the same server. Nobody gets a message when that whole
 server is off.
