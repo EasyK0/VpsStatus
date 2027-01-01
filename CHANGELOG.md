@@ -12,7 +12,7 @@
 
 ### Changed
 - README: the problem first, the versions that are needed, all settings of a target, no more status column.
-- New pictures of the status page and the badge, taken from the demo. One demo site has another name.
+- New pictures of the status page and the badge, taken from the demo.
 
 ## [0.5.2] - 2026-12-22
 ### Fixed
