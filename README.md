@@ -1,40 +1,35 @@
 # VpsStatus
 
-A small uptime monitor for the websites on my VPS.
-Each part is written in a different language on purpose:
+[![test](https://github.com/EasyK0/VpsStatus/actions/workflows/test.yml/badge.svg)](https://github.com/EasyK0/VpsStatus/actions/workflows/test.yml)
 
-| Part | Language | What it does | Status |
-|------|----------|--------------|--------|
-| `checker/` | Go | Checks every site on a schedule, stores results, serves a JSON API | done (0.1.0) |
-| `web/` | TypeScript | Status page with uptime bars and response-time chart | done (0.2.0) |
-| `reports/` | Python | Daily/weekly uptime reports and Discord alerts | done (0.3.0) |
-| `web/badge.js` | JavaScript | Small "up 99.9%" badge for any web page | done (0.4.0) |
+When a website stops answering, its owner should hear about it before the visitors do. VpsStatus is a small monitor for
+the websites on a server: it checks each of them every minute, shows the last 90 days on a status page and sends a
+Discord message when a site goes down, when it is back and when its SSL certificate is about to run out.
+
+**Live demo:** https://easyk0.github.io/VpsStatus/ (the sites and numbers are made up, no server is checked)
+
+<img src="docs/status-page.png" alt="Status page with made-up demo data" width="640">
+
+## Parts
+
+Each part is written in a different language on purpose. They share only the data files and a small JSON API.
+
+| Part | Language | What it does |
+|------|----------|--------------|
+| `checker/` | Go | Checks every site on a schedule, stores the results, serves a JSON API and the status page |
+| `web/` | TypeScript | Status page with uptime bars and a response-time chart |
+| `reports/` | Python | Uptime reports and Discord alerts |
+| `web/badge.js` | JavaScript | Small "up 99.9%" badge for any web page |
 
 Only standard libraries are used. The one build tool is the TypeScript compiler.
 
-**Live demo:** https://easyk0.github.io/VpsStatus/ (made-up sample data, no server behind it)
-
-![Status page](docs/status-page.png)
-
-*(Screenshot with demo data.)*
-
 ## How it works
 
-1. The **Go checker** sends a GET request to every site in `config.json` once a minute. It saves the status code, response time and SSL days left as one JSON line per check.
+1. The **Go checker** ([`checker/main.go`](checker/main.go)) sends a GET request to every site in `config.json`, once a minute if nothing else is set. It saves the status code, response time and SSL days left as one JSON line per check.
 2. The same Go program serves a JSON API and the status page.
-3. The **TypeScript page** reads the API and draws 90-day uptime bars and a 24-hour response-time chart.
-4. The **Python script** reads the same files. It sends Discord alerts and writes weekly reports.
-5. The **JavaScript badge** lets any other page show a live status.
-
-## Run the checker
-
-```sh
-cp config.example.json config.json   # edit the targets
-cd checker && go build -o ../vpsstatus . && cd ..
-./vpsstatus
-```
-
-Then open http://127.0.0.1:8795/api/status. `data_dir` and `web_dir` in `config.json` are relative to the folder you start the program in.
+3. The **TypeScript page** ([`web/src/app.ts`](web/src/app.ts)) reads the API and draws 90-day uptime bars and a 24-hour response-time chart.
+4. The **Python script** ([`reports/vpsreport.py`](reports/vpsreport.py)) reads the same files. It sends Discord alerts and writes uptime reports.
+5. The **JavaScript badge** ([`web/badge.js`](web/badge.js)) lets any other page show a live status.
 
 Each check is one line in `data/YYYY-MM-DD.jsonl`:
 
@@ -47,15 +42,24 @@ Redirects are not followed, so a redirect to a login page counts as down unless 
 
 Endpoints: `/api/status`, `/api/history?target=&days=`, `/api/summary`.
 
-## Build the status page
+## Install and run
 
-The page is TypeScript compiled with `tsc` (no other packages). If you do not have it, install it with `npm install -g typescript`.
+You need Go 1.22 or newer for the checker, Node.js with the TypeScript compiler to build the page, and Python 3 for the
+reports. The tests run with Go 1.22, Node.js 22 and Python 3.12.
 
 ```sh
+cp config.example.json config.json   # edit the targets
+npm install -g typescript            # only if you do not have tsc
 (cd web && tsc -p .)
+(cd checker && go build -o ../vpsstatus .)
+./vpsstatus
 ```
 
-Set `"web_dir"` in `config.json` to the `web` folder and open http://127.0.0.1:8795/.
+Then open http://127.0.0.1:8795/ for the status page or http://127.0.0.1:8795/api/status for the JSON.
+
+In `config.json`, every target has a `name` and a `url`. `interval_s` is the time between two checks in seconds
+(default 60, at least 10) and `expect` the HTTP status that counts as up (default 200). `data_dir` and `web_dir` are
+relative to the folder you start the program in.
 
 ## Reports and alerts
 
@@ -74,11 +78,7 @@ Run `alert` every minute (cron or a systemd timer) and `report` once a week.
 - there has been no new check for 5 minutes, so the checker itself may have stopped, and one when new checks come in again.
 
 If every site in `config.json` has an `interval_s` near or above 5 minutes, raise that limit, for example with `--stale-minutes 30`.
-The script runs on the same server as the checker, so nobody gets a message when the whole server is off.
-
-## Live demo
-
-The demo page is built by `.github/workflows/pages.yml`: it compiles the TypeScript page and writes sample API files with `demo/make_data.py`, then publishes them on GitHub Pages. It is rebuilt every day so the dates stay current.
+The script reads the checker's files, so both normally run on the same server. Nobody gets a message when that whole server is off.
 
 ## Badge
 
@@ -87,6 +87,10 @@ The demo page is built by `.github/workflows/pages.yml`: it compiles the TypeScr
 ```
 
 ![Badge](docs/badge.png)
+
+## Live demo
+
+The demo page is built by `.github/workflows/pages.yml`: it compiles the TypeScript page and writes sample API files with `demo/make_data.py`, then publishes them on GitHub Pages. It is rebuilt every day so the dates stay current. Only this build adds the note that the data is made up.
 
 ## Tests
 
