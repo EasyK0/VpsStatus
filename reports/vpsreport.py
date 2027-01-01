@@ -59,7 +59,6 @@ def stats(checks):
     ms = sorted(r["ms"] for r in checks if r["up"])
     ssl = [r["ssl_days"] for r in checks if r.get("ssl_days") is not None]
     return {
-        "checks": len(checks),
         "uptime": 100 * sum(r["up"] for r in checks) / len(checks),
         "avg_ms": round(sum(ms) / len(ms)) if ms else None,
         "p95_ms": ms[min(len(ms) - 1, int(len(ms) * 0.95))] if ms else None,
