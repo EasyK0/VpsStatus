@@ -14,6 +14,8 @@ import urllib.request
 
 SSL_WARN_DAYS = 14
 DOWN_AFTER = 2  # checks in a row before we call a site down (avoids alerts for one slow answer)
+STALE_MINUTES = 5  # no new check for this long: the checker has stopped (by default it checks every minute)
+CHECKER = "(checker)"  # key of the checker itself in the alert state, next to the site names
 
 
 def load(data_dir, days, today=None):
@@ -84,9 +86,18 @@ def report(results, days):
     return "\n".join(lines) + "\n"
 
 
-def alerts(results, state):
+def alerts(results, state, now, stale_minutes=STALE_MINUTES):
     """Compare the newest checks with the saved state. Returns (messages, new state)."""
     messages, new = [], dict(state)
+    newest = max((r["time"] for r in results), default="")[:19]  # UTC, whole seconds are enough
+    stale = not newest or now - dt.datetime.fromisoformat(newest + "+00:00") > dt.timedelta(minutes=stale_minutes)
+    was_stale = state.get(CHECKER, {}).get("stale", False)
+    if stale and not was_stale:
+        what = f"No new checks since {newest[:16].replace('T', ' ')} UTC" if newest else "No checks found"
+        messages.append(f"🔴 {what}. Is the checker running?")
+    elif was_stale and not stale:
+        messages.append("🟢 New checks are coming in again")
+    new[CHECKER] = {"stale": stale}
     for name, checks in sorted(by_target(results).items()):
         old = state.get(name, {"down": False, "ssl_warned": False})
         down = len(checks) >= DOWN_AFTER and not any(r["up"] for r in checks[-DOWN_AFTER:])
@@ -123,9 +134,11 @@ def main(argv=None):
     rp.add_argument("--data", default="data")
     rp.add_argument("--days", type=int, default=7)
     rp.add_argument("--webhook", help="also post the report to this Discord webhook")
-    ap = sub.add_parser("alert", help="send alerts for sites that went down / came back / SSL ending")
+    ap = sub.add_parser("alert", help="send alerts: site down or back, SSL ending, checker stopped")
     ap.add_argument("--data", default="data")
     ap.add_argument("--state", default="alert-state.json")
+    ap.add_argument("--stale-minutes", type=int, default=STALE_MINUTES,
+                    help="alert when the newest check is older than this (default: %(default)s)")
     ap.add_argument("--webhook", help="Discord webhook URL (without it, alerts are only printed)")
     a = p.parse_args(argv)
 
@@ -137,7 +150,8 @@ def main(argv=None):
         return
     state_path = pathlib.Path(a.state)
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
-    messages, state = alerts(load(a.data, 1), state)
+    now = dt.datetime.now(dt.timezone.utc)
+    messages, state = alerts(load(a.data, 2), state, now, a.stale_minutes)  # 2 days: also right after midnight
     for m in messages:
         print(m)
     if a.webhook and messages:

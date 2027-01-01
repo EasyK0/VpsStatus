@@ -3,6 +3,11 @@
 ## [0.5.3] - 2027-01-01
 ### Added
 - MIT licence.
+- `alert --stale-minutes`: how old the newest check may be before the checker counts as stopped (default 5 minutes).
+
+### Fixed
+- When the checker itself stopped, no alert was ever sent, because the script looked only at the results that were there. It now sends one message when there are no new checks, and one when they are back.
+- `alert` read only today's file, so a stopped checker left nothing to look at after midnight (UTC). It now reads yesterday's file too.
 
 ## [0.5.2] - 2026-12-22
 ### Fixed

@@ -1,4 +1,6 @@
+import contextlib
 import datetime as dt
+import io
 import json
 import tempfile
 import unittest
@@ -9,6 +11,15 @@ import vpsreport as v
 def r(t, up=True, ms=100, ssl=60, target="a", status=None):
     status = status or (200 if up else 502)
     return {"time": t, "target": target, "up": up, "ms": ms, "ssl_days": ssl, "status": status}
+
+
+def t(minute):
+    """A time as the Go checker writes it: UTC, with nanoseconds."""
+    return f"2026-12-11T14:{minute:02}:00.123456789Z"
+
+
+def at(minute):
+    return dt.datetime(2026, 12, 11, 14, minute, tzinfo=dt.timezone.utc)
 
 
 class Tests(unittest.TestCase):
@@ -48,27 +59,70 @@ class Tests(unittest.TestCase):
         self.assertIn("No data.", v.report([], 7))
 
     def test_alert_down_needs_two_checks_then_up(self):
-        msgs, st = v.alerts([r("1"), r("2", False)], {})
+        msgs, st = v.alerts([r(t(1)), r(t(2), False)], {}, at(2))
         self.assertEqual(msgs, [])
-        msgs, st = v.alerts([r("1"), r("2", False), r("3", False)], st)
+        msgs, st = v.alerts([r(t(1)), r(t(2), False), r(t(3), False)], st, at(3))
         self.assertEqual(msgs, ["🔴 a is DOWN (HTTP 502)"])
-        msgs, st = v.alerts([r("2", False), r("3", False), r("4", False)], st)
+        msgs, st = v.alerts([r(t(2), False), r(t(3), False), r(t(4), False)], st, at(4))
         self.assertEqual(msgs, [])  # no repeat while still down
-        msgs, st = v.alerts([r("4", False), r("5", ms=80)], st)
+        msgs, st = v.alerts([r(t(4), False), r(t(5), ms=80)], st, at(5))
         self.assertEqual(msgs, ["🟢 a is back UP (80 ms)"])
 
     def test_alert_ssl_once(self):
-        msgs, st = v.alerts([r("1", ssl=10)], {})
+        msgs, st = v.alerts([r(t(1), ssl=10)], {}, at(1))
         self.assertEqual(msgs, ["🟠 a: SSL certificate ends in 10 days"])
-        msgs, st = v.alerts([r("2", ssl=9)], st)
+        msgs, st = v.alerts([r(t(2), ssl=9)], st, at(2))
         self.assertEqual(msgs, [])
-        msgs, st = v.alerts([r("3", ssl=90)], st)
+        msgs, st = v.alerts([r(t(3), ssl=90)], st, at(3))
         self.assertFalse(st["a"]["ssl_warned"])
 
     def test_alert_error_text(self):
-        down = {"time": "1", "target": "a", "up": False, "ms": 0, "error": "timeout"}
-        msgs, _ = v.alerts([down, dict(down, time="2")], {})
+        down = {"time": t(1), "target": "a", "up": False, "ms": 0, "error": "timeout"}
+        msgs, _ = v.alerts([down, dict(down, time=t(2))], {}, at(2))
         self.assertEqual(msgs, ["🔴 a is DOWN (timeout)"])
+
+    def test_alert_when_the_checker_stops_then_runs_again(self):
+        checks = [r(t(8)), r(t(10), target="b"), r(t(9))]  # the newest check of any site counts
+        msgs, st = v.alerts(checks, {}, at(15))
+        self.assertEqual(msgs, [])  # 5 minutes old: still fine
+        msgs, st = v.alerts(checks, st, at(16))
+        self.assertEqual(msgs, ["🔴 No new checks since 2026-12-11 14:10 UTC. Is the checker running?"])
+        msgs, st = v.alerts(checks, st, at(40))
+        self.assertEqual(msgs, [])  # no repeat while it is still stopped
+        msgs, st = v.alerts([*checks, r(t(41))], st, at(41))
+        self.assertEqual(msgs, ["🟢 New checks are coming in again"])
+        msgs, st = v.alerts([*checks, r(t(41))], st, at(42))
+        self.assertEqual(msgs, [])
+
+    def test_alert_stale_limit_can_be_changed(self):
+        self.assertEqual(v.alerts([r(t(0))], {}, at(20), stale_minutes=30)[0], [])
+        self.assertEqual(len(v.alerts([r(t(0))], {}, at(20), stale_minutes=10)[0]), 1)
+
+    def test_alert_without_any_check(self):
+        msgs, st = v.alerts([], {}, at(0))
+        self.assertEqual(msgs, ["🔴 No checks found. Is the checker running?"])
+        self.assertEqual(v.alerts([], st, at(1))[0], [])
+
+    def test_alert_command(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        yesterday = f"{now.date() - dt.timedelta(days=1)}.jsonl"
+
+        def run(age, *args):
+            """The output of `alert` when the only check is `age` minutes old and in yesterday's file."""
+            time = (now - dt.timedelta(minutes=age)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            with open(f"{d}/{yesterday}", "w") as f:
+                f.write(json.dumps(r(time)) + "\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                v.main(["alert", "--data", d, "--state", f"{d}/state.json", *args])
+            return out.getvalue()
+
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run(1), "")  # right after midnight the newest check is in yesterday's file
+            self.assertEqual(run(20, "--stale-minutes", "30"), "")
+            self.assertIn("No new checks since", run(20))
+            self.assertEqual(run(21), "")  # the state file remembers the alert
+            self.assertEqual(run(1), "🟢 New checks are coming in again\n")
 
 
 if __name__ == "__main__":

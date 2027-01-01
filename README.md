@@ -67,6 +67,15 @@ python3 vpsreport.py alert --data ../data --webhook https://discord.com/api/webh
 
 Run `alert` every minute (cron or a systemd timer) and `report` once a week.
 
+`alert` sends one message when
+
+- a site is down for 2 checks in a row, and one when it is back,
+- its SSL certificate has less than 14 days left,
+- there has been no new check for 5 minutes, so the checker itself may have stopped, and one when new checks come in again.
+
+If every site in `config.json` has an `interval_s` near or above 5 minutes, raise that limit, for example with `--stale-minutes 30`.
+The script runs on the same server as the checker, so nobody gets a message when the whole server is off.
+
 ## Live demo
 
 The demo page is built by `.github/workflows/pages.yml`: it compiles the TypeScript page and writes sample API files with `demo/make_data.py`, then publishes them on GitHub Pages. It is rebuilt every day so the dates stay current.
