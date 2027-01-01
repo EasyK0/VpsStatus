@@ -32,7 +32,7 @@ jobs:
           cd web && npx -y -p typescript tsc -p . && cd ..
           mkdir site
           cp -r web/index.html web/style.css web/badge.js web/dist site/
-          sed -i 's|Checked every minute.|Demo with made-up sample data.|' site/index.html
+          sed -i 's|Checked automatically.|Demo with made-up sample data.|' site/index.html
           # Only the demo says this under the title; the page in web/ stays as it is.
           sed -i 's|<h1>VpsStatus</h1>|&<p class="demo">Demo: these sites and numbers are made up.</p>|' site/index.html
           grep -q 'class="demo"' site/index.html

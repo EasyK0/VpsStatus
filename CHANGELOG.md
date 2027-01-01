@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+### Changed
+- The page footer says "Checked automatically." instead of "Checked every minute.", because the time between checks is set for each site.
+
 ## [0.5.3] - 2027-01-01
 ### Added
 - MIT licence.
