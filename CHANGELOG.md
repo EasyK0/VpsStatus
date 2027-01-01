@@ -4,6 +4,7 @@
 ### Added
 - MIT licence.
 - `alert --stale-minutes`: how old the newest check may be before the checker counts as stopped (default 5 minutes).
+- The live demo says under its title that its sites and numbers are made up. A real installation does not show this.
 
 ### Fixed
 - When the checker itself stopped, no alert was ever sent, because the script looked only at the results that were there. It now sends one message when there are no new checks, and one when they are back.

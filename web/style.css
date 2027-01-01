@@ -1,6 +1,7 @@
 body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #111418; color: #e6e6e6; }
 header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
 h1 { margin: 24px 0 4px; font-size: 24px; }
+.demo { margin: 0 0 4px; color: #d29922; }
 #overall { margin: 0 0 20px; color: #9aa4ad; }
 .site { background: #1a1f25; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
 .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

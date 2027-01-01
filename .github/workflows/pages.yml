@@ -33,6 +33,9 @@ jobs:
           mkdir site
           cp -r web/index.html web/style.css web/badge.js web/dist site/
           sed -i 's|Checked every minute.|Demo with made-up sample data.|' site/index.html
+          # Only the demo says this under the title; the page in web/ stays as it is.
+          sed -i 's|<h1>VpsStatus</h1>|&<p class="demo">Demo: these sites and numbers are made up.</p>|' site/index.html
+          grep -q 'class="demo"' site/index.html
           python3 demo/make_data.py site
       - uses: actions/upload-pages-artifact@v3
         with:
