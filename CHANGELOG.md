@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.3] - 2027-01-01
+### Added
+- MIT licence.
+
 ## [0.5.2] - 2026-12-22
 ### Fixed
 - The daily average response time was rounded down after every check and drifted too low; it is now the sum divided by the number of checks.

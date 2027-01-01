@@ -88,3 +88,7 @@ They run on every push in GitHub Actions (`.github/workflows/test.yml`).
 (cd web && tsc -p . && node --test test/app.test.mjs test/badge.test.cjs)
 (cd reports && python3 -m unittest)
 ```
+
+## Licence
+
+[MIT](LICENSE)
