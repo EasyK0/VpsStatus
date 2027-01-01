@@ -14,10 +14,6 @@
 - When the checker itself stopped, no alert was ever sent, because the script looked only at the results that were there. It now sends one message when there are no new checks, and one when they are back.
 - `alert` read only today's file, so a stopped checker left nothing to look at after midnight (UTC). It now reads yesterday's file too.
 
-### Changed
-- README: the problem first, the versions that are needed, all settings of a target, no more status column.
-- New pictures of the status page and the badge, taken from the demo.
-
 ## [0.5.2] - 2026-12-22
 ### Fixed
 - The daily average response time was rounded down after every check and drifted too low; it is now the sum divided by the number of checks.
@@ -36,7 +32,6 @@
 ### Added
 - JavaScript badge (`web/badge.js`): one `<script>` tag shows "Site: up · 99.9%" on any page, with tests.
 - GitHub Actions workflow that runs the Go, TypeScript/JavaScript and Python tests on every push.
-- Screenshots in the README.
 
 ## [0.3.0] - 2026-12-11
 ### Added
