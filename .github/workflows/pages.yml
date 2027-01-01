@@ -29,7 +29,7 @@ jobs:
         with: { node-version: "22" }
       - name: Build page and sample data
         run: |
-          cd web && npx -y -p typescript tsc -p . && cd ..
+          cd web && npx -y -p typescript@7.1.2 tsc -p . && cd ..
           mkdir site
           cp -r web/index.html web/style.css web/badge.js web/dist site/
           sed -i 's|Checked automatically.|Demo with made-up sample data.|' site/index.html

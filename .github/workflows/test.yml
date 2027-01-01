@@ -1,5 +1,9 @@
 name: test
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -16,7 +20,7 @@ jobs:
         run: go vet . && go test .
       - name: TypeScript and JavaScript
         working-directory: web
-        run: npx -y -p typescript tsc -p . && node --test test/app.test.mjs test/badge.test.cjs
+        run: npx -y -p typescript@7.1.2 tsc -p . && node --test test/app.test.mjs test/badge.test.cjs
       - name: Python
         working-directory: reports
         run: python -m unittest -v
